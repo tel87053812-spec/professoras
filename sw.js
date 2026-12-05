@@ -1,5 +1,5 @@
 // Troque a versão a cada publicação para o iPhone baixar os arquivos novos
-const CACHE = 'professoras-v1.0.0';
+const CACHE = 'professoras-v1.0.1';
 const ARQUIVOS = ['./', 'index.html', 'styles.css', 'app.js', 'manifest.webmanifest', 'personas.js',
   'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png'];
 

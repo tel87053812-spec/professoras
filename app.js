@@ -1,5 +1,5 @@
 'use strict';
-const VERSAO = '1.0.0';
+const VERSAO = '1.0.1';
 const MODELO_PADRAO = 'gemini-3.8-live';
 const WS_BASE = 'wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContent';
 
@@ -140,7 +140,7 @@ function tratarMensagem(m) {
     A.pronto = true; status('Ouvindo você…'); $('#aulaAvatar').classList.add('ouvindo');
     A.timer = setInterval(tique, 1000);
     // Dá a deixa para a professora começar
-    A.ws.send(JSON.stringify({ realtimeInput: { text: '(O aluno entrou na aula. Comece agora.)' } }));
+    A.ws.send(JSON.stringify({ realtimeInput: { text: '(O aluno entrou na aula. Comece agora: apresente-se em português do Brasil e depois faça a primeira pergunta no idioma da aula.)' } }));
     return;
   }
   if (m.goAway) { bolha('sistema', 'A sessão vai acabar em instantes (limite de tempo do Google). Depois é só começar outra aula.'); }
