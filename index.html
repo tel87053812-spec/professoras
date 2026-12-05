@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#7c3aed">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Professoras">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="styles.css">
+<title>Professoras</title>
+</head>
+<body>
+
+<!-- ESCOLHA -->
+<section id="tela-inicio" class="tela ativa">
+  <header class="topo">
+    <h1>Com quem vamos treinar hoje?</h1>
+    <button id="btnAjustes" class="icone" aria-label="Ajustes">⚙️</button>
+  </header>
+
+  <div class="profs">
+    <button class="prof on" data-prof="laurinha">
+      <div class="avatar laurinha">😤</div>
+      <div><b>Laurinha</b><small>Exigente e dramática. Dá bronca, mas você aprende.</small></div>
+    </button>
+    <button class="prof" data-prof="elisa">
+      <div class="avatar elisa">😊</div>
+      <div><b>Elisa</b><small>Paciente e carinhosa. Corrige com calma.</small></div>
+    </button>
+  </div>
+
+  <h3>Idioma</h3>
+  <div class="chips" data-grupo="idioma">
+    <button data-v="ingles" class="on">🇺🇸 Inglês</button>
+    <button data-v="espanhol">🇪🇸 Espanhol</button>
+  </div>
+
+  <h3>Seu nível</h3>
+  <div class="chips" data-grupo="nivel">
+    <button data-v="iniciante" class="on">Iniciante</button>
+    <button data-v="intermediario">Intermediário</button>
+    <button data-v="avancado">Avançado</button>
+  </div>
+
+  <h3>Assunto</h3>
+  <div class="chips" data-grupo="tema">
+    <button data-v="livre" class="on">💬 Livre</button>
+    <button data-v="viagem">✈️ Viagem</button>
+    <button data-v="restaurante">🍽️ Restaurante</button>
+    <button data-v="trabalho">💼 Trabalho</button>
+    <button data-v="entrevista">🤝 Entrevista</button>
+    <button data-v="diaadia">🏠 Dia a dia</button>
+  </div>
+
+  <button id="btnComecar" class="btn grande">🎙️ Começar aula</button>
+  <p class="uso" id="usoHoje"></p>
+</section>
+
+<!-- AULA -->
+<section id="tela-aula" class="tela">
+  <header class="topo aula-topo">
+    <button id="btnSair" class="link">‹ Sair</button>
+    <div class="quem"><span id="aulaNome"></span><small id="aulaStatus">Conectando…</small></div>
+    <span id="cronometro" class="crono">00:00</span>
+  </header>
+  <div class="palco">
+    <div id="aulaAvatar" class="avatar gigante">😤</div>
+  </div>
+  <div id="conversa" class="conversa"></div>
+  <div class="controles">
+    <button id="btnMudo" class="ctrl" aria-label="Microfone">🎙️</button>
+    <button id="btnEncerrar" class="ctrl fim" aria-label="Encerrar">✕</button>
+    <button id="btnLegenda" class="ctrl" aria-label="Legenda">💬</button>
+  </div>
+</section>
+
+<!-- AJUSTES -->
+<section id="tela-ajustes" class="tela">
+  <header class="topo">
+    <button id="btnVoltarAjustes" class="link">‹ Voltar</button>
+    <h2>Ajustes</h2><span></span>
+  </header>
+  <div class="card">
+    <label>Chave da API do Gemini
+      <input id="cfgChave" type="password" placeholder="Cole aqui a chave do AI Studio" autocomplete="off" autocapitalize="off">
+    </label>
+    <p class="ajuda">Fica salva só neste iPhone. Crie em aistudio.google.com/apikey.</p>
+    <label>Modelo
+      <input id="cfgModelo" autocomplete="off" autocapitalize="off">
+    </label>
+    <label>Voz da Laurinha
+      <select id="cfgVozLaurinha"></select>
+    </label>
+    <label>Voz da Elisa
+      <select id="cfgVozElisa"></select>
+    </label>
+    <label>Limite de minutos por dia (0 = sem limite)
+      <input id="cfgLimite" type="number" min="0" inputmode="numeric">
+    </label>
+    <button id="btnSalvarAjustes" class="btn">Salvar</button>
+  </div>
+  <p class="versao">Professoras · v<span id="versao"></span></p>
+</section>
+
+<div id="toast" class="toast" hidden></div>
+<script src="personas.js" defer></script>
+<script src="app.js" defer></script>
+</body>
+</html>
