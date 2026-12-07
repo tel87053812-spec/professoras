@@ -1,5 +1,5 @@
 'use strict';
-const VERSAO = '1.0.1';
+const VERSAO = '1.1.0';
 const MODELO_PADRAO = 'gemini-3.8-live';
 const WS_BASE = 'wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContent';
 
@@ -115,7 +115,7 @@ function conectar(chave, p) {
     ws.send(JSON.stringify({ setup: {
       model: 'models/' + modelo,
       generationConfig: { responseModalities: ['AUDIO'], speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: vozes[escolha.prof] } } } },
-      systemInstruction: { parts: [{ text: p.prompt(idioma, escolha.nivel, escolha.tema) }] },
+      systemInstruction: { parts: [{ text: p.prompt(idioma, escolha.nivel, escolha.tema) + errosRecentes() }] },
       inputAudioTranscription: {}, outputAudioTranscription: {}
     } }));
   };
@@ -133,6 +133,11 @@ function conectar(chave, p) {
     else if (/quota|exhaust|rate/i.test(motivo)) motivo = 'Limite gratuito do Gemini atingido por agora. Tente mais tarde.';
     encerrar(A.pronto ? 'A aula foi encerrada pela conexão.' + (motivo ? ' ' + motivo : '') : 'Não consegui conectar. ' + (motivo || `(código ${ev.code})`));
   };
+}
+
+function errosRecentes() {
+  const r = typeof resumoErrosParaAula === 'function' ? resumoErrosParaAula(escolha.idioma) : '';
+  return r ? `\n\nERROS RECENTES DO ALUNO NOS EXERCÍCIOS DO APP (frases certas que ele errou): ${r}.\nEm algum momento da aula, de forma natural, faça o aluno usar essas frases e cobre se ele errar de novo.` : '';
 }
 
 function tratarMensagem(m) {
@@ -188,6 +193,7 @@ function pararFala() { A.fontes.forEach(s => { try { s.stop(); } catch (_) {} })
 
 function tique() {
   A.segundos++; cfg.set('uso.' + hoje(), usoHoje() + 1);
+  if (A.segundos % 60 === 0 && typeof ganharXP === 'function') ganharXP(2);
   const mm = String(Math.floor(A.segundos / 60)).padStart(2, '0'), ss = String(A.segundos % 60).padStart(2, '0');
   $('#cronometro').textContent = `${mm}:${ss}`;
   const lim = Number(cfg.get('limite', 15));
@@ -210,10 +216,18 @@ function encerrar(msg) {
 }
 
 /* ============ Ajustes ============ */
+let abaAntesAjustes = 'conversar';
+function voltarDosAjustes() { abrirAba(abaAntesAjustes); }
 function abrirAjustes() {
   $('#cfgChave').value = cfg.get('chave', '');
   $('#cfgModelo').value = cfg.get('modelo', MODELO_PADRAO);
   $('#cfgLimite').value = cfg.get('limite', 15);
+  $('#cfgProfCurso').value = cfg.get('profCurso', 'laurinha');
+  $('#cfgMeta').value = cfg.get('meta', '20');
+  $('#cfgVidasInf').checked = cfg.get('vidasInfinitas', '0') === '1';
+  $('#cfgVozEx').checked = cfg.get('vozExercicios', '0') === '1';
+  $('#cfgModeloTexto').value = cfg.get('modeloTexto', '');
+  abaAntesAjustes = $('.abas button.on') ? $('.abas button.on').dataset.aba : 'conversar';
   for (const [id, prof] of [['#cfgVozLaurinha', 'laurinha'], ['#cfgVozElisa', 'elisa']]) {
     const sel = $(id); sel.innerHTML = VOZES.map(v => `<option>${v}</option>`).join('');
     sel.value = cfg.get(prof === 'laurinha' ? 'vozLaurinha' : 'vozElisa', PERSONAS[prof].vozPadrao);
@@ -227,15 +241,18 @@ function ligar() {
   $$('.chips').forEach(g => $$c('button', g).forEach(b => b.onclick = () => { escolha[g.dataset.grupo] = b.dataset.v; renderInicio(); }));
   $('#btnComecar').onclick = comecarAula;
   $('#btnAjustes').onclick = abrirAjustes;
-  $('#btnVoltarAjustes').onclick = () => { mostrar('inicio'); renderInicio(); };
+  $('#btnVoltarAjustes').onclick = voltarDosAjustes;
   $('#btnSalvarAjustes').onclick = () => {
     cfg.set('chave', $('#cfgChave').value.trim());
     cfg.set('modelo', $('#cfgModelo').value.trim() || MODELO_PADRAO);
     cfg.set('limite', Math.max(0, Number($('#cfgLimite').value) || 0));
     cfg.set('vozLaurinha', $('#cfgVozLaurinha').value); cfg.set('vozElisa', $('#cfgVozElisa').value);
-    toast('Salvo'); mostrar('inicio'); renderInicio();
+    cfg.set('profCurso', $('#cfgProfCurso').value); cfg.set('meta', $('#cfgMeta').value);
+    cfg.set('vidasInfinitas', $('#cfgVidasInf').checked ? '1' : '0'); cfg.set('vozExercicios', $('#cfgVozEx').checked ? '1' : '0');
+    cfg.set('modeloTexto', $('#cfgModeloTexto').value.trim());
+    toast('Salvo'); voltarDosAjustes();
   };
-  const sair = () => { if (A.ws || A.stream) encerrar(); mostrar('inicio'); renderInicio(); };
+  const sair = () => { if (A.ws || A.stream) encerrar(); abrirAba('conversar'); };
   $('#btnSair').onclick = sair;
   $('#btnEncerrar').onclick = sair;
   $('#btnMudo').onclick = () => {

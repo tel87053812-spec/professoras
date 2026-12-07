@@ -1,6 +1,6 @@
 // Troque a versão a cada publicação para o iPhone baixar os arquivos novos
-const CACHE = 'professoras-v1.0.1';
-const ARQUIVOS = ['./', 'index.html', 'styles.css', 'app.js', 'manifest.webmanifest', 'personas.js',
+const CACHE = 'professoras-v1.1.0';
+const ARQUIVOS = ['./', 'index.html', 'styles.css', 'app.js', 'manifest.webmanifest', 'personas.js', 'curso.js',
   'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png'];
 
 self.addEventListener('install', e => {

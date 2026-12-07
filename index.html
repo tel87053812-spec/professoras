@@ -15,8 +15,62 @@
 </head>
 <body>
 
+<!-- APRENDER (trilha) -->
+<section id="tela-aprender" class="tela">
+  <header class="topo">
+    <div class="seg-idioma">
+      <button data-curso-idioma="ingles">🇺🇸</button><button data-curso-idioma="espanhol">🇪🇸</button>
+    </div>
+    <div id="statusAprender" class="status"></div>
+    <button class="icone btnAjustesGlobal" aria-label="Ajustes">⚙️</button>
+  </header>
+  <button id="btnRevisarErros" class="btn sec" hidden></button>
+  <div id="trilha"></div>
+</section>
+
+<!-- PROGRESSO -->
+<section id="tela-progresso" class="tela">
+  <header class="topo">
+    <h1>Seu progresso</h1>
+    <button class="icone btnAjustesGlobal" aria-label="Ajustes">⚙️</button>
+  </header>
+  <div id="statusProgresso" class="status grande"></div>
+  <div class="card cards2">
+    <div><b>🔥 <span id="pgSeq">0</span></b><small>dias seguidos</small></div>
+    <div><b>🏅 <span id="pgRecorde">0</span></b><small>recorde</small></div>
+    <div><b>⚡ <span id="pgXpTotal">0</span></b><small>XP total</small></div>
+  </div>
+  <div class="card">
+    <h3>Meta diária</h3>
+    <div class="barra-meta"><i id="pgMetaBarra"></i></div>
+    <p class="ajuda" id="pgMetaTxt"></p>
+    <div id="pgSemana" class="semana"></div>
+    <p class="ajuda" id="pgLicoes"></p>
+  </div>
+  <div class="card">
+    <h3>Erros que mais se repetem</h3>
+    <div id="pgErros"></div>
+    <button id="pgRevisar" class="btn">🔁 Revisar erros</button>
+  </div>
+</section>
+
+<!-- LIÇÃO -->
+<section id="tela-licao" class="tela">
+  <header class="lx-topo">
+    <button id="lxFechar" class="icone" aria-label="Sair">✕</button>
+    <div class="lx-progresso"><i id="lxBarra"></i></div>
+    <span id="lxVidas" class="lx-vidas">❤️ 5</span>
+  </header>
+  <div id="lxCorpo" class="lx-corpo"></div>
+  <div id="lxRodape" class="lx-rodape">
+    <div id="lxFeedback" class="lx-feedback" hidden></div>
+    <button id="lxPular" class="link pular" hidden>Não posso falar agora</button>
+    <button id="lxVerificar" class="btn">Verificar</button>
+  </div>
+</section>
+
 <!-- ESCOLHA -->
-<section id="tela-inicio" class="tela ativa">
+<section id="tela-inicio" class="tela">
   <header class="topo">
     <h1>Com quem vamos treinar hoje?</h1>
     <button id="btnAjustes" class="icone" aria-label="Ajustes">⚙️</button>
@@ -98,7 +152,18 @@
     <label>Voz da Elisa
       <select id="cfgVozElisa"></select>
     </label>
-    <label>Limite de minutos por dia (0 = sem limite)
+    <label>Professora dos exercícios
+      <select id="cfgProfCurso"><option value="laurinha">😤 Laurinha (bronca)</option><option value="elisa">😊 Elisa (gentil)</option></select>
+    </label>
+    <label>Meta diária de XP
+      <select id="cfgMeta"><option value="10">10 XP (tranquila)</option><option value="20">20 XP (normal)</option><option value="30">30 XP (séria)</option><option value="50">50 XP (intensa)</option></select>
+    </label>
+    <label class="check"><input type="checkbox" id="cfgVidasInf"> Vidas ilimitadas</label>
+    <label class="check"><input type="checkbox" id="cfgVozEx"> Professora fala os comentários nos exercícios</label>
+    <label>Modelo de texto (deixe vazio = automático)
+      <input id="cfgModeloTexto" placeholder="automático" autocomplete="off" autocapitalize="off">
+    </label>
+    <label>Limite de minutos de conversa por dia (0 = sem limite)
       <input id="cfgLimite" type="number" min="0" inputmode="numeric">
     </label>
     <button id="btnSalvarAjustes" class="btn">Salvar</button>
@@ -106,8 +171,15 @@
   <p class="versao">Professoras · v<span id="versao"></span></p>
 </section>
 
+<nav class="abas" hidden>
+  <button data-aba="aprender"><span>📚</span>Aprender</button>
+  <button data-aba="conversar"><span>🎙️</span>Conversar</button>
+  <button data-aba="progresso"><span>📈</span>Progresso</button>
+</nav>
+
 <div id="toast" class="toast" hidden></div>
 <script src="personas.js" defer></script>
 <script src="app.js" defer></script>
+<script src="curso.js" defer></script>
 </body>
 </html>
