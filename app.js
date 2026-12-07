@@ -1,5 +1,5 @@
 'use strict';
-const VERSAO = '1.2.0';
+const VERSAO = '1.2.1';
 const MODELO_PADRAO = 'gemini-3.8-live';
 const WS_BASE = 'wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContent';
 

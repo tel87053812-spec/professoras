@@ -153,24 +153,30 @@ async function chamarGemini(prompt, schema = SCHEMA) {
   if (!chave) throw new Error('Cole a chave do Gemini em ⚙️ Ajustes');
   const escolhido = cfg.get('modeloTexto', '');
   const lista = escolhido ? [escolhido] : [cfg.get('modeloTextoOk', ''), ...MODELOS_TEXTO].filter((m, i, a) => m && a.indexOf(m) === i);
+  const espera = ms => new Promise(r => setTimeout(r, ms));
   let ultimoErro = null;
-  for (const m of lista) {
-    const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent?key=${encodeURIComponent(chave)}`, {
-      method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ contents: [{ role: 'user', parts: [{ text: prompt }] }],
-        generationConfig: { responseMimeType: 'application/json', responseSchema: schema, temperature: 0.8 } })
-    }).catch(() => null);
-    if (!r) throw new Error('Sem internet para preparar a lição');
-    if (r.ok) {
-      const j = await r.json(); cfg.set('modeloTextoOk', m);
-      const txt = (((j.candidates || [])[0] || {}).content || {}).parts?.map(p => p.text || '').join('') || '';
-      return JSON.parse(txt);
+  // Até 2 voltas pela lista de modelos; se o Google estiver sobrecarregado (503), tenta o próximo modelo
+  for (let volta = 0; volta < 2; volta++) {
+    for (const m of lista) {
+      const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent?key=${encodeURIComponent(chave)}`, {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ contents: [{ role: 'user', parts: [{ text: prompt }] }],
+          generationConfig: { responseMimeType: 'application/json', responseSchema: schema, temperature: 0.8 } })
+      }).catch(() => null);
+      if (!r) throw new Error('Sem internet para preparar a lição');
+      if (r.ok) {
+        const j = await r.json(); cfg.set('modeloTextoOk', m);
+        const txt = (((j.candidates || [])[0] || {}).content || {}).parts?.map(p => p.text || '').join('') || '';
+        try { return JSON.parse(txt); } catch (_) { ultimoErro = 'A resposta veio cortada, tente de novo'; continue; }
+      }
+      const corpo = await r.text();
+      if ((r.status === 400 && /API key/i.test(corpo)) || r.status === 403) throw new Error('Chave do Gemini inválida ou sem permissão (confira em Ajustes).');
+      if (r.status === 404 || (r.status === 400 && /model/i.test(corpo))) { ultimoErro = 'Modelo indisponível'; continue; }
+      if (r.status === 503 || r.status === 500 || r.status === 502 || r.status === 504) { ultimoErro = 'O Google está sobrecarregado agora. Tente de novo em 1 minuto.'; continue; }
+      if (r.status === 429) { ultimoErro = 'Limite gratuito do Gemini atingido por agora. Tente em alguns minutos.'; continue; }
+      throw new Error(`Gemini ${r.status}: ${corpo.slice(0, 100)}`);
     }
-    const corpo = await r.text();
-    ultimoErro = r.status === 429 ? 'Limite gratuito do Gemini atingido por agora. Tente em alguns minutos.'
-      : (r.status === 400 && /API key/i.test(corpo)) || r.status === 403 ? 'Chave do Gemini inválida ou sem permissão (confira em Ajustes).'
-      : `Gemini ${r.status}: ${corpo.slice(0, 120)}`;
-    if (r.status !== 404 && !(r.status === 400 && /model/i.test(corpo))) break; // só tenta outro modelo se o modelo não existir
+    if (volta === 0) await espera(2500);
   }
   throw new Error(ultimoErro || 'Falha ao gerar lição');
 }

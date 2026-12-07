@@ -1,5 +1,5 @@
 // Estratégia: rede primeiro (pega sempre a versão nova), cache só quando estiver sem internet.
-const CACHE = 'professoras-v1.2.0';
+const CACHE = 'professoras-v1.2.1';
 const ARQUIVOS = ['./', 'index.html', 'styles.css', 'app.js', 'personas.js', 'curso.js', 'historias.js', 'manifest.webmanifest',
   'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png'];
 
