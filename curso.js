@@ -148,7 +148,7 @@ Todos os tipos: "dica" = explicação curta (máx. 15 palavras) em português da
 Frases curtas (3 a 8 palavras), naturais, do dia a dia brasileiro. Não repita frases dentro da lição.`;
 }
 
-async function chamarGemini(prompt) {
+async function chamarGemini(prompt, schema = SCHEMA) {
   const chave = cfg.get('chave', '');
   if (!chave) throw new Error('Cole a chave do Gemini em ⚙️ Ajustes');
   const escolhido = cfg.get('modeloTexto', '');
@@ -158,7 +158,7 @@ async function chamarGemini(prompt) {
     const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent?key=${encodeURIComponent(chave)}`, {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ contents: [{ role: 'user', parts: [{ text: prompt }] }],
-        generationConfig: { responseMimeType: 'application/json', responseSchema: SCHEMA, temperature: 0.8 } })
+        generationConfig: { responseMimeType: 'application/json', responseSchema: schema, temperature: 0.8 } })
     }).catch(() => null);
     if (!r) throw new Error('Sem internet para preparar a lição');
     if (r.ok) {
@@ -235,7 +235,7 @@ function renderAprender() {
   $$('[data-curso-idioma]').forEach(b => b.classList.toggle('on', b.dataset.cursoIdioma === idi));
   renderBarraStatus($('#statusAprender'));
   const nErros = erros().length;
-  $('#btnRevisarErros').hidden = !nErros; $('#btnRevisarErros').textContent = `🔁 Revisar meus erros (${nErros})`;
+  $('#btnRevisarErros').hidden = !nErros; $('#btnRevisarErros').textContent = `🔁 Erros (${nErros})`;
   const prog = progresso(); const cont = $('#trilha'); cont.innerHTML = '';
   let proxima = null;
   UNIDADES.forEach((un, u) => {

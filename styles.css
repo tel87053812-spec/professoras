@@ -158,3 +158,38 @@ body{padding-bottom:0}
 label.check{display:flex;gap:10px;align-items:center;color:var(--txt);font-size:15px}
 label.check input{width:22px;height:22px;margin:0}
 .pular[hidden],.btn[hidden]{display:none}
+/* ===== Histórias ===== */
+.atalhos{display:flex;gap:10px;margin-bottom:12px}
+.atalho{flex:1;background:var(--card);border:2px solid var(--borda);border-bottom-width:4px;border-radius:14px;padding:12px;font-size:16px;font-weight:700;color:var(--roxo)}
+.atalho[hidden]{display:none}
+.hist-card{display:flex;gap:12px;align-items:center;width:100%;text-align:left;background:var(--card);border:2px solid var(--borda);border-radius:16px;padding:12px;margin-bottom:10px}
+.hist-card small{display:block;color:var(--sub);font-size:12px}
+.hist-card b{display:block;font-size:16px}
+.hist-card.bloqueada{opacity:.55}
+.hist-card.feita{border-color:var(--verde)}
+.hist-emoji{font-size:30px;flex:none;width:40px;text-align:center}
+#tela-historia{display:none;flex-direction:column;height:100vh;height:100dvh;padding:calc(var(--topo-safe) + 8px) 0 0}
+#tela-historia.ativa{display:flex}
+.hs-titulo{margin:4px 16px 0;font-size:20px}
+.hs-elenco{display:flex;gap:16px;margin:8px 0 2px}
+.hs-elenco span{display:flex;align-items:center;gap:6px;font-weight:600}
+.hs-elenco i{font-style:normal;font-size:26px}
+.hs-fala{display:flex;gap:8px;align-items:flex-end;margin:10px 0;animation:sobe .25s ease-out}
+.hs-fala.dir{flex-direction:row-reverse}
+.hs-fala.dir .hs-balao{background:#ede9fe}
+@media (prefers-color-scheme:dark){.hs-fala.dir .hs-balao{background:#2e1f5e}}
+.hs-fala.narrador{justify-content:center}
+.hs-fala.narrador .hs-balao{background:none;border:0;font-style:italic;color:var(--sub);text-align:center}
+.hs-quem{font-size:30px;flex:none}
+.hs-balao{background:var(--card);border:2px solid var(--borda);border-radius:16px;padding:8px 12px;max-width:75%}
+.hs-balao small{color:var(--sub);font-size:11px;font-weight:700}
+.hs-txt{font-size:17px}
+.hs-trad{font-size:14px;color:var(--sub);margin-top:4px;border-top:1px dashed var(--borda);padding-top:4px}
+.som.mini{font-size:15px;padding:4px 7px;border-radius:9px}
+.hs-pergunta{background:var(--card);border:2px solid var(--amarelo);border-radius:16px;padding:12px;margin:14px 0}
+.hs-pergunta b{display:block;margin-bottom:10px;font-size:16px}
+.opcao.certa{border-color:var(--verde);background:#dcfce7;color:#14532d}
+.opcao.errada{border-color:var(--verm);background:#fee2e2;color:#7f1d1d}
+.hs-fb{display:flex;gap:8px;align-items:center;margin-top:10px;font-weight:600}
+.hs-fb .avatar{width:34px;height:34px;font-size:20px}
+@keyframes sobe{from{transform:translateY(12px);opacity:0}}

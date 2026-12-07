@@ -24,7 +24,10 @@
     <div id="statusAprender" class="status"></div>
     <button class="icone btnAjustesGlobal" aria-label="Ajustes">⚙️</button>
   </header>
-  <button id="btnRevisarErros" class="btn sec" hidden></button>
+  <div class="atalhos">
+    <button id="btnHistorias" class="atalho">📖 Histórias</button>
+    <button id="btnRevisarErros" class="atalho" hidden></button>
+  </div>
   <div id="trilha"></div>
 </section>
 
@@ -52,6 +55,27 @@
     <div id="pgErros"></div>
     <button id="pgRevisar" class="btn">🔁 Revisar erros</button>
   </div>
+</section>
+
+<!-- HISTÓRIAS (lista) -->
+<section id="tela-historias" class="tela">
+  <header class="topo">
+    <button id="hsVoltarLista" class="link">‹ Voltar</button>
+    <h2>Histórias · <span id="histIdioma"></span></h2><span></span>
+  </header>
+  <p class="ajuda">Diálogos curtos com áudio e perguntas. Toque numa fala para ver a tradução.</p>
+  <div id="listaHistorias"></div>
+</section>
+
+<!-- HISTÓRIA (leitura) -->
+<section id="tela-historia" class="tela">
+  <header class="lx-topo">
+    <button id="hsFechar" class="icone" aria-label="Sair">✕</button>
+    <div class="lx-progresso"><i id="hsBarra"></i></div>
+  </header>
+  <h2 id="hsTitulo" class="hs-titulo"></h2>
+  <div id="hsCorpo" class="lx-corpo hs-corpo"></div>
+  <div class="lx-rodape"><button id="hsContinuar" class="btn">Começar</button></div>
 </section>
 
 <!-- LIÇÃO -->
@@ -181,5 +205,6 @@
 <script src="personas.js" defer></script>
 <script src="app.js" defer></script>
 <script src="curso.js" defer></script>
+<script src="historias.js" defer></script>
 </body>
 </html>

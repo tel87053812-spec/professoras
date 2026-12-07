@@ -1,5 +1,5 @@
 'use strict';
-const VERSAO = '1.1.0';
+const VERSAO = '1.2.0';
 const MODELO_PADRAO = 'gemini-3.8-live';
 const WS_BASE = 'wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContent';
 
@@ -269,5 +269,5 @@ function ligar() {
 (function iniciar() {
   $('#versao').textContent = VERSAO;
   ligar(); renderInicio();
-  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+  if ('serviceWorker' in navigator) (navigator.serviceWorker.controller && navigator.serviceWorker.addEventListener('controllerchange', () => { if (!window._recarregou) { window._recarregou = true; location.reload(); } }), navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' })).catch(() => {});
 })();
