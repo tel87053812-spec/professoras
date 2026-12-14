@@ -227,7 +227,23 @@ const FALAS = {
     semVidas: ['Suas vidas acabaram. Revise os erros para recuperar uma, sem pressa.']
   }
 };
-const fala = tipo => { const a = FALAS[profCurso()][tipo]; return a[Math.floor(Math.random() * a.length)]; };
+const PESADAS = {
+  acerto: ['{p}, acertou! Quem diria!', 'Isso, {p}! Agora sim!', 'AÍ SIM, {p}! Tô orgulhosa!'],
+  erro: ['{p}! Que resposta foi essa?!', 'Ah, {p}... olha a resposta certa, vai!', '{p}, eu não acredito nisso!', 'Puta merda... quer dizer, {p}! Errou!'],
+  repetido: ['DE NOVO, {p}?! A gente acabou de ver isso!', '{p}! Eu já te expliquei essa {p2}!'],
+  sequencia: ['Cinco seguidas, {p}! Quem é você?!'],
+  fimBom: ['Terminou, {p}! E mandou bem!'],
+  fimRuim: ['Terminou, mas que {p} de lição, hein! Revisa esses erros!'],
+  semVidas: ['Acabaram as vidas, {p}! Vai revisar os erros!']
+};
+const fala = tipo => {
+  const sorteia = a => a[Math.floor(Math.random() * a.length)];
+  const lista = typeof palavroesPermitidos === 'function' ? palavroesPermitidos() : [];
+  if (profCurso() === 'laurinha' && typeof modoPesadoLigado === 'function' && modoPesadoLigado() && lista.length && PESADAS[tipo]) {
+    return sorteia(PESADAS[tipo]).replace('{p}', sorteia(lista)).replace('{p2}', sorteia(lista)).replace(/^./, ch => ch.toUpperCase());
+  }
+  return sorteia(FALAS[profCurso()][tipo]);
+};
 
 /* =====================================================================
    TELA: Trilha (Aprender)

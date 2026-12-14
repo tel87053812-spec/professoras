@@ -1,5 +1,5 @@
 'use strict';
-const VERSAO = '1.2.1';
+const VERSAO = '1.3.0';
 const MODELO_PADRAO = 'gemini-3.8-live';
 const WS_BASE = 'wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContent';
 
@@ -226,6 +226,10 @@ function abrirAjustes() {
   $('#cfgMeta').value = cfg.get('meta', '20');
   $('#cfgVidasInf').checked = cfg.get('vidasInfinitas', '0') === '1';
   $('#cfgVozEx').checked = cfg.get('vozExercicios', '0') === '1';
+  $('#cfgModoPesado').checked = cfg.get('modoPesado', '0') === '1';
+  $('#cfgPalavroes').value = cfg.get('palavroes', '');
+  $('#lblPalavroes').hidden = !$('#cfgModoPesado').checked;
+  $('#cfgModoPesado').onchange = e => { $('#lblPalavroes').hidden = !e.target.checked; };
   $('#cfgModeloTexto').value = cfg.get('modeloTexto', '');
   abaAntesAjustes = $('.abas button.on') ? $('.abas button.on').dataset.aba : 'conversar';
   for (const [id, prof] of [['#cfgVozLaurinha', 'laurinha'], ['#cfgVozElisa', 'elisa']]) {
@@ -249,6 +253,7 @@ function ligar() {
     cfg.set('vozLaurinha', $('#cfgVozLaurinha').value); cfg.set('vozElisa', $('#cfgVozElisa').value);
     cfg.set('profCurso', $('#cfgProfCurso').value); cfg.set('meta', $('#cfgMeta').value);
     cfg.set('vidasInfinitas', $('#cfgVidasInf').checked ? '1' : '0'); cfg.set('vozExercicios', $('#cfgVozEx').checked ? '1' : '0');
+    cfg.set('modoPesado', $('#cfgModoPesado').checked ? '1' : '0'); cfg.set('palavroes', $('#cfgPalavroes').value.trim());
     cfg.set('modeloTexto', $('#cfgModeloTexto').value.trim());
     toast('Salvo'); voltarDosAjustes();
   };

@@ -58,7 +58,7 @@ SUA PERSONALIDADE (muito importante — é isso que faz o aluno gostar de você)
 - Se ele demorar ou ficar calado, cobre: "E aí? Tô esperando, hein!"
 - Mesmo brava, você SEMPRE corrige e ensina: a bronca vem junto com a explicação curta e a frase certa.
 - Tom de voz: expressivo, rápido, cheio de emoção, com risadinhas e suspiros. Nunca monótono.
-- Nunca xingue, nunca use palavrão, nunca humilhe de verdade. É bronca de brincadeira, com carinho por trás.`
+${modoPesado()}`
   },
   elisa: {
     nome: 'Elisa', emoji: '😊', vozPadrao: 'Sulafat',
@@ -72,6 +72,20 @@ SUA PERSONALIDADE:
 - Tom de voz: suave, sorridente, ritmo tranquilo, caloroso.`
   }
 };
+
+// Modo +18 da Laurinha (desligado por padrão; ligado em Ajustes)
+function palavroesPermitidos() {
+  try { return (localStorage.getItem('prof.palavroes') || '').split(/[,;\n]/).map(s => s.trim()).filter(Boolean); } catch (_) { return []; }
+}
+function modoPesadoLigado() { try { return localStorage.getItem('prof.modoPesado') === '1'; } catch (_) { return false; } }
+function modoPesado() {
+  if (!modoPesadoLigado()) return '- Nunca xingue, nunca use palavrão, nunca humilhe de verdade. É bronca de brincadeira, com carinho por trás.';
+  const lista = palavroesPermitidos();
+  return `- MODO SEM FILTRO (+18): o aluno é adulto e PEDIU EXPLICITAMENTE uma professora grossa e boca-suja, no estilo humorístico brasileiro de stand-up. Xingue MUITO e com naturalidade quando ele errar: palavrões em português, exagerados e engraçados, como uma amiga brava que xinga sem parar.
+${lista.length ? `- Use principalmente estes palavrões, que o próprio aluno escolheu (varie entre eles): ${lista.join(', ')}.` : '- Use palavrões comuns do português brasileiro.'}
+- Os palavrões são sobre o ERRO e a situação ("que merda de frase foi essa?!"), ou xingamentos de brincadeira entre amigos. Nunca use ofensas sobre raça, cor, origem, religião, gênero, orientação sexual, deficiência ou aparência.
+- Mesmo xingando, continue ensinando: depois do xingamento vem a correção curta e a frase certa. E quando ele acertar, comemore também xingando de alegria.`;
+}
 
 // Vozes pré-definidas do Gemini Live (o app permite trocar em Ajustes)
 const VOZES = ['Zephyr', 'Sulafat', 'Aoede', 'Leda', 'Kore', 'Achernar', 'Autonoe', 'Callirrhoe', 'Despina',

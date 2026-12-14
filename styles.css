@@ -193,3 +193,6 @@ label.check input{width:22px;height:22px;margin:0}
 .hs-fb{display:flex;gap:8px;align-items:center;margin-top:10px;font-weight:600}
 .hs-fb .avatar{width:34px;height:34px;font-size:20px}
 @keyframes sobe{from{transform:translateY(12px);opacity:0}}
+
+textarea{font:inherit;color:var(--txt);background:var(--fundo);border:1px solid var(--borda);border-radius:10px;padding:10px 12px;width:100%;margin-top:4px;resize:vertical}
+label[hidden]{display:none}
