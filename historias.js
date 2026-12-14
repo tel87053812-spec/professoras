@@ -92,9 +92,9 @@ async function abrirHistoria(u, liberada, nova = false) {
 }
 
 function escolherVozes(h, lang) {
-  const todas = ('speechSynthesis' in window ? speechSynthesis.getVoices() : []).filter(v => v.lang && v.lang.replace('_', '-').startsWith(lang.slice(0, 2)));
+  const todas = ('speechSynthesis' in window ? speechSynthesis.getVoices() : []).filter(v => v.lang && !VOZES_RUINS.test(v.name) && v.lang.replace('_', '-').startsWith(lang.slice(0, 2)));
   const fem = /samantha|ava|allison|susan|zoe|karen|moira|tessa|victoria|nicky|monica|paulina|marisol|m[oó]nica|helena|lucia|female|mujer/i;
-  const mas = /fred|alex|aaron|daniel|tom|evan|nathan|rishi|jorge|juan|diego|carlos|male|hombre/i;
+  const mas = /alex|aaron|daniel|tom|evan|nathan|rishi|jorge|juan|diego|carlos|male|hombre/i;
   H.vozes = {};
   h.personagens.forEach((p, k) => {
     const pref = p.voz === 'masculina' ? todas.filter(v => mas.test(v.name)) : todas.filter(v => fem.test(v.name));
@@ -103,11 +103,11 @@ function escolherVozes(h, lang) {
 }
 function falarFala(f) {
   if (!('speechSynthesis' in window)) return;
-  speechSynthesis.cancel();
-  const u = new SpeechSynthesisUtterance(f.texto); u.lang = VOZ_LANG[idiomaCurso()]; u.rate = 0.92;
+  const lang = VOZ_LANG[idiomaCurso()];
+  const u = new SpeechSynthesisUtterance(f.texto); u.lang = lang; u.rate = 0.92;
   const v = H.vozes[norm(f.personagem)];
-  if (v) { if (v.voice) u.voice = v.voice; u.pitch = v.pitch; } else u.pitch = 1;
-  speechSynthesis.speak(u);
+  if (v) { u.voice = v.voice || escolherVoz(lang); u.pitch = v.pitch; } else { const x = escolherVoz(lang); if (x) u.voice = x; }
+  falarUtterance(u);
 }
 
 function avancarHistoria() {

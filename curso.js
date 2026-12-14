@@ -100,13 +100,38 @@ function similaridade(a, b) {
 }
 
 /* ---------- Voz do iPhone (leitura e reconhecimento) ---------- */
+// Vozes de brincadeira do iPhone que não servem para aula
+const VOZES_RUINS = /bells|bad news|bahh|boing|bubbles|cellos|good news|jester|organ|superstar|trinoids|whisper|wobble|zarvox|albert|fred|junior|ralph|kathy|grandma|grandpa|eddy|flo|reed|rocko|sandy|shelley/i;
+const VOZES_BOAS = { 'en-US': /samantha|ava|allison|susan|nicky/i, 'es-ES': /m[oó]nica|marisol|paulina|lucia/i, 'pt-BR': /luciana|felipe/i };
+let avisouSemSom = false;
+
+function escolherVoz(lang) {
+  const todas = speechSynthesis.getVoices().filter(v => v.lang && !VOZES_RUINS.test(v.name));
+  const mesma = todas.filter(v => v.lang.replace('_', '-') === lang);
+  const prefixo = todas.filter(v => v.lang.replace('_', '-').startsWith(lang.slice(0, 2)));
+  const boa = VOZES_BOAS[lang];
+  return (boa && (mesma.find(v => boa.test(v.name)) || prefixo.find(v => boa.test(v.name)))) || mesma.find(v => v.localService) || mesma[0] || prefixo[0] || null;
+}
+
+// Fala com proteção contra as falhas do Safari no iPhone
+function falarUtterance(u) {
+  if (!('speechSynthesis' in window)) return;
+  try { if (navigator.audioSession && navigator.audioSession.type !== 'play-and-record') navigator.audioSession.type = 'playback'; } catch (_) {}
+  let comecou = false;
+  u.onstart = () => { comecou = true; };
+  const dizer = () => { try { speechSynthesis.resume(); } catch (_) {} speechSynthesis.speak(u); };
+  if (speechSynthesis.speaking || speechSynthesis.pending) { speechSynthesis.cancel(); setTimeout(dizer, 120); } // cancel + speak juntos falham no iPhone
+  else dizer();
+  setTimeout(() => {
+    if (!comecou && !avisouSemSom) { avisouSemSom = true; toast('Sem som? Tire o iPhone do modo silencioso e aumente o volume 🔊', 5000); }
+  }, 2500);
+}
+
 function falar(texto, lang, rate = 0.95) {
   if (!('speechSynthesis' in window)) return;
-  speechSynthesis.cancel();
   const u = new SpeechSynthesisUtterance(texto); u.lang = lang; u.rate = rate;
-  const v = speechSynthesis.getVoices().filter(v => v.lang && v.lang.replace('_', '-').startsWith(lang.slice(0, 2)));
-  u.voice = v.find(x => x.lang.replace('_', '-') === lang && /premium|enhanced|siri/i.test(x.name)) || v.find(x => x.lang.replace('_', '-') === lang) || v[0] || null;
-  speechSynthesis.speak(u);
+  const v = escolherVoz(lang); if (v) u.voice = v;
+  falarUtterance(u);
 }
 const Reconhecedor = window.SpeechRecognition || window.webkitSpeechRecognition;
 
@@ -405,6 +430,7 @@ function mostrarExercicio() {
 
 function ouvirFala(ex, lang, d) {
   pararReconhecimento();
+  try { if (navigator.audioSession) navigator.audioSession.type = 'auto'; } catch (_) {}
   const r = new Reconhecedor(); S.rec = r;
   r.lang = lang; r.interimResults = true; r.maxAlternatives = 3; r.continuous = false;
   const mic = d.querySelector('.mic'), txt = d.querySelector('.ouvido');
@@ -540,6 +566,8 @@ const _mostrarOriginal = mostrar;
 mostrar = function (id) { _mostrarOriginal(id); const abas = $('.abas'); if (abas) abas.hidden = !['aprender', 'inicio', 'progresso'].includes(id); };
 
 (function iniciarCurso() {
+  const destravar = () => { try { const u = new SpeechSynthesisUtterance(' '); u.volume = 0; speechSynthesis.speak(u); } catch (_) {} document.removeEventListener('touchend', destravar); document.removeEventListener('click', destravar); };
+  document.addEventListener('touchend', destravar); document.addEventListener('click', destravar);
   $$('.abas button').forEach(b => b.onclick = () => abrirAba(b.dataset.aba));
   $$('[data-curso-idioma]').forEach(b => b.onclick = () => { P.gravar('idioma', b.dataset.cursoIdioma); renderAprender(); });
   $('#btnRevisarErros').onclick = revisarErros; $('#pgRevisar').onclick = revisarErros;
